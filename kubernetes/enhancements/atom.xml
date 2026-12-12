@@ -1,0 +1,195 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en"><id>issue2atom_kubernetes/enhancements/issues</id><title>GitHub Issues kubernetes/enhancements</title><updated>2026-12-12T14:44:17.362056+00:00</updated><author><name>kubernetes</name></author><link href="https://github.com/kubernetes/enhancements/issues" rel="alternate"/><generator uri="https://lkiesow.github.io/python-feedgen" version="0.9.0">python-feedgen</generator><subtitle>GitHub Issues of kubernetes/enhancements</subtitle><entry><id>issue2atom_kubernetes/enhancements/issues/6574</id><title>Scheduler PodGroup Binding Phase</title><updated>2026-12-10T21:36:59+00:00</updated><link href="https://github.com/kubernetes/enhancements/issues/6574" rel="alternate"/><summary>### Enhancement Description
+
+Currently, `kube-scheduler` provides no synchronization point for plugins to know when a PodGroup has been successfully scheduled and its Pods are ready for binding. Plugins managing PodGroup-level resources are forced to infer this based on individual Pods entering the `PreBind` phase and perform PodGroup-level operations then, where the plugin has to account for every Pod in the group racing to do the same things on behalf of the entire PodGroup.
+
+The primary motivation for this change is to smooth the binding process for Pods using DRA ResourceClaims reserved for their PodGroup (#5729). Today when every Pod in the PodGroup starts binding concurrently, they all race to reserve and allocate the shared ResourceClaim for the PodGroup. One goal of this enhancement is to eliminate that contention by synchronizing the ResourceClaim updates with the PodGroup instead of duplicating all of that work for each of its Pods.
+
+- One-line enhancement description (can be used as a release note): Add a dedicated PodGroup binding phase to kube-scheduler.
+- Kubernetes Enhancement Proposal: TODO
+- Discussion Link: &lt;!-- link to SIG mailing list thread, meeting, or recording where the Enhancement was discussed before KEP creation --&gt;
+- PRs by stage and milestone:
+  - [ ] Alpha - v1.39
+    - [ ] KEP (`k/enhancements`) update PR(s):
+    - [ ] Code (`k/k`) update PR(s):
+    - [ ] Docs (`k/website`) update PR(s):
+
+&lt;!-- Uncomment these as you prepare the enhancement for the next stage
+- [ ] Beta - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+- [ ] Stable - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+--&gt;
+
+_Please keep this description up to date. This will help the Enhancement Team to track the evolution of the enhancement efficiently._
+
+/sig scheduling
+/wg device-management
+
+cc @helayoty @mm4tt @mortent 
+</summary><published>2026-12-10T21:36:25+00:00</published></entry><entry><id>issue2atom_kubernetes/enhancements/issues/6567</id><title>Volume Replication for Disaster Recovery</title><updated>2026-12-10T16:54:22+00:00</updated><link href="https://github.com/kubernetes/enhancements/issues/6567" rel="alternate"/><summary>### Enhancement Description
+
+- One-line enhancement description (can be used as a release note):
+  Add a vendor-neutral Kubernetes API for storage-level replication of a persistent volume.
+
+- Kubernetes Enhancement Proposal: #6568
+
+- Discussion Link: [December 9, Data Protection WG](https://docs.google.com/document/d/15tLCV3csvjHbKb16DVk-mfUmFry_Rlwo-2uG6KNGsfw/edit?tab=t.0#heading=h.fhri8a95waxu)
+
+- PRs by stage and milestone:
+  - [ ] Alpha - v1.39
+    - [ ] KEP (`k/enhancements`) update PR(s):
+    - [ ] Code (`k/k`) update PR(s):
+    - [ ] Docs (`k/website`) update PR(s):
+
+&lt;!-- Uncomment these as you prepare the enhancement for the next stage
+- [ ] Beta - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+- [ ] Stable - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+--&gt;
+
+_Please keep this description up to date. This will help the Enhancement Team to track the evolution of the enhancement efficiently._
+</summary><published>2026-12-10T16:42:37+00:00</published></entry><entry><id>issue2atom_kubernetes/enhancements/issues/6560</id><title>Field projection for LIST and WATCH</title><updated>2026-12-09T22:58:36+00:00</updated><link href="https://github.com/kubernetes/enhancements/issues/6560" rel="alternate"/><summary>### Enhancement Description
+
+- One-line enhancement description (can be used as a release note): Clients can ask the API server to LIST and WATCH only the fields they need. Watch events that change none of those fields are not sent.
+- Kubernetes Enhancement Proposal: TODO
+- Discussion Link: The SIG API Machinery meeting on 2026-12-09 (recording link TODO)
+- PRs by stage and milestone:
+  - [ ] Alpha - v1.39
+    - [ ] KEP (`k/enhancements`) update PR(s):
+    - [ ] Code (`k/k`) update PR(s):
+    - [ ] Docs (`k/website`) update PR(s):
+
+Problem: Per-node agents (CNI plugins for example) watch every Pod and Node but read only a few fields. The API server sends the full object on every write to every node, so cost grows with nodes x writes x object size, and re-list storms make it worse.
+
+Proposal: The client names the fields it needs through a separate CRD(content negotiation). Watchers that ask for the same fields share one trimmed copy of each event. If 5,000 node agents ask for the same fields, the server trims and encodes each Pod change once and sends that copy to all 5,000. This reuses the API server's existing cache of encoded events.
+
+&lt;!-- Uncomment these as you prepare the enhancement for the next stage
+- [ ] Beta - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+- [ ] Stable - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+--&gt;
+
+_Please keep this description up to date. This will help the Enhancement Team to track the evolution of the enhancement efficiently._
+</summary><published>2026-12-09T22:57:54+00:00</published></entry><entry><id>issue2atom_kubernetes/enhancements/issues/6559</id><title>Lockless Informer Store</title><updated>2026-12-09T23:12:14+00:00</updated><link href="https://github.com/kubernetes/enhancements/issues/6559" rel="alternate"/><summary>### Enhancement Description
+
+- One-line enhancement description (can be used as a release note): Add lockless informer store as an option for controller informer caches
+- Kubernetes Enhancement Proposal: TBD
+- Discussion Link: https://docs.google.com/document/d/1x9RNaaysyO0gXHIr1y50QFbiL1x8OWnk2v3XnrdkT5Y/edit?tab=t.0
+- PRs by stage and milestone:
+  - [ ] Alpha - v1.39
+    - [ ] KEP (`k/enhancements`) update PR(s):
+      - [ ] https://github.com/kubernetes/enhancements/pull/6561
+    - [ ] Code (`k/k`) update PR(s):
+    - [ ] Docs (`k/website`) update PR(s):
+
+&lt;!-- Uncomment these as you prepare the enhancement for the next stage
+- [ ] Beta - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+- [ ] Stable - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+--&gt;
+
+_Please keep this description up to date. This will help the Enhancement Team to track the evolution of the enhancement efficiently._
+</summary><published>2026-12-09T22:53:13+00:00</published></entry><entry><id>issue2atom_kubernetes/enhancements/issues/6557</id><title>Volume Taints and Tolerations</title><updated>2026-12-11T20:09:31+00:00</updated><link href="https://github.com/kubernetes/enhancements/issues/6557" rel="alternate"/><summary>### Enhancement Description
+
+- One-line enhancement description (can be used as a release note): Add taints to PersistentVolumes so that pods that do not tolerate them cannot use the volume.
+- Kubernetes Enhancement Proposal: &lt;!-- link to kubernetes/enhancements file; if none yet, link to PR --&gt;
+- Discussion Link: &lt;!-- link to SIG mailing list thread, meeting, or recording where the Enhancement was discussed before KEP creation --&gt;
+- PRs by stage and milestone:
+  - [ ] Alpha - v1.39
+    - [ ] KEP (`k/enhancements`) update PR(s): https://github.com/kubernetes/enhancements/pull/6575
+    - [ ] Code (`k/k`) update PR(s):
+    - [ ] Docs (`k/website`) update PR(s):
+
+&lt;!-- Uncomment these as you prepare the enhancement for the next stage
+- [ ] Beta - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+- [ ] Stable - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+--&gt;
+
+_Please keep this description up to date. This will help the Enhancement Team to track the evolution of the enhancement efficiently._
+</summary><published>2026-12-08T19:40:43+00:00</published></entry><entry><id>issue2atom_kubernetes/enhancements/issues/6549</id><title>MicroVM API</title><updated>2026-12-05T11:25:27+00:00</updated><link href="https://github.com/kubernetes/enhancements/issues/6549" rel="alternate"/><summary>### Enhancement Description
+
+- One-line enhancement description (can be used as a release note): introduce a `compute.k8s.io` `MicroVM` API so nodes can run and manage microVMs directly without a Pod, CRI, or OCI Image
+- Kubernetes Enhancement Proposal: &lt;!-- link to kubernetes/enhancements file; if none yet, link to PR --&gt;
+- Discussion Link: &lt;!-- link to SIG mailing list thread, meeting, or recording where the Enhancement was discussed before KEP creation --&gt;
+- PRs by stage and milestone:
+  - [ ] Alpha - v1.xx
+    - [ ] KEP (`k/enhancements`) update PR(s):
+    - [ ] Code (`k/k`) update PR(s):
+    - [ ] Docs (`k/website`) update PR(s):
+
+&lt;!-- Uncomment these as you prepare the enhancement for the next stage
+- [ ] Beta - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+- [ ] Stable - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+--&gt;
+
+_Please keep this description up to date. This will help the Enhancement Team to track the evolution of the enhancement efficiently._
+</summary><published>2026-12-05T11:24:53+00:00</published></entry><entry><id>issue2atom_kubernetes/enhancements/issues/6546</id><title>KEP: Etcd Storage Pools</title><updated>2026-12-09T18:05:00+00:00</updated><link href="https://github.com/kubernetes/enhancements/issues/6546" rel="alternate"/><summary>### Enhancement Description
+
+- One-line enhancement description (can be used as a release note): Introduces named etcd storage pools, defined in structured config, that CRDs are bound to, allowing for high-volume and high-churn custom resources to be moved off the main etcd cluster.
+- Kubernetes Enhancement Proposal: https://github.com/kubernetes/enhancements/pull/6547
+- Discussion Link: https://groups.google.com/g/kubernetes-sig-api-machinery/c/GQHWpHOlbp0
+- PRs by stage and milestone:
+  - [ ] Alpha - v1.xx
+    - [ ] KEP (`k/enhancements`) update PR(s): https://github.com/kubernetes/enhancements/pull/6547
+    - [ ] Code (`k/k`) update PR(s):
+    - [ ] Docs (`k/website`) update PR(s):
+
+&lt;!-- Uncomment these as you prepare the enhancement for the next stage
+- [ ] Beta - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+- [ ] Stable - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+--&gt;
+
+_Please keep this description up to date. This will help the Enhancement Team to track the evolution of the enhancement efficiently._
+</summary><published>2026-12-04T20:02:09+00:00</published></entry><entry><id>issue2atom_kubernetes/enhancements/issues/6545</id><title>Child topology placement for CompositePodGroups</title><updated>2026-12-07T15:22:28+00:00</updated><link href="https://github.com/kubernetes/enhancements/issues/6545" rel="alternate"/><summary>### Enhancement Description
+
+- One-line enhancement description (can be used as a release note): Let a CompositePodGroup limit how many of its child groups are placed in the same topology domain, so workload controllers get exclusive placement without injecting pod anti-affinity.
+- Kubernetes Enhancement Proposal: https://github.com/kubernetes/enhancements/pull/6552
+- Discussion Link: https://github.com/kubernetes/kubernetes/issues/142690
+- PRs by stage and milestone:
+  - [ ] Alpha - v1.39
+    - [ ] KEP (`k/enhancements`) update PR(s): https://github.com/kubernetes/enhancements/pull/6552
+    - [ ] Code (`k/k`) update PR(s):
+    - [ ] Docs (`k/website`) update PR(s):
+
+/sig scheduling
+/wg workload-aware-scheduling
+
+</summary><published>2026-12-04T13:50:05+00:00</published></entry></feed>
