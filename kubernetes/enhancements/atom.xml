@@ -1,0 +1,226 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en"><id>issue2atom_kubernetes/enhancements/issues</id><title>GitHub Issues kubernetes/enhancements</title><updated>2026-12-19T05:03:46.864932+00:00</updated><author><name>kubernetes</name></author><link href="https://github.com/kubernetes/enhancements/issues" rel="alternate"/><generator uri="https://lkiesow.github.io/python-feedgen" version="0.9.0">python-feedgen</generator><subtitle>GitHub Issues of kubernetes/enhancements</subtitle><entry><id>issue2atom_kubernetes/enhancements/issues/6594</id><title>Proposal: Support Numeric Comparison Operators in DRA DeviceTolerations</title><updated>2026-12-18T11:29:23+00:00</updated><link href="https://github.com/kubernetes/enhancements/issues/6594" rel="alternate"/><summary>## Background
+
+Currently, DRA `DeviceToleration` supports two operators: `Equal` and `Exists`.
+
+Kubernetes Node Tolerations have introduced numeric comparison operators (`Gt` and `Lt`) through [KEP-5471](https://kep.k8s.io/5471).
+
+However, equivalent functionality is not currently available for DRA DeviceTolerations.
+
+## Motivation
+
+In AI accelerator environments, devices may experience partial hardware failures or performance degradation without becoming completely unusable.
+
+In such cases, different workloads may have different requirements and tolerances for degraded devices. Numeric comparison operators could allow workloads to express these requirements more precisely.
+
+For example:
+
+### 1. Partial Memory Failure and Reduced Available Memory
+
+Suppose some HBM memory components on an accelerator become faulty, reducing the amount of available device memory.
+
+The device may still be usable, but its available memory is lower than its nominal capacity.
+
+Different workloads may have different memory requirements:
+
+- A workload requiring the full memory capacity should avoid this device.
+- A smaller workload may still run successfully with the remaining available memory.
+
+If the device exposes its available memory as a numeric DeviceTaint value, workloads could use `Gt` or `Lt` to express their minimum acceptable memory thresholds.
+
+For example, a workload might tolerate devices with more than 40 GiB of available memory, while another workload may require more than 70 GiB.
+
+With only `Equal` and `Exists`, expressing such threshold-based requirements is difficult.
+
+### 2. Interconnect Degradation and Different Communication Requirements
+
+Accelerators may also experience degraded interconnect performance due to hardware or link failures, such as NVLink issues.
+
+A device or device group might remain usable, but its communication performance could be degraded.
+
+Different workloads have different communication requirements:
+
+- Communication-intensive distributed training jobs may require high-bandwidth, low-latency interconnects.
+- Some inference workloads or less communication-intensive jobs may tolerate a certain degree of interconnect degradation.
+
+If the device exposes an interconnect health or degradation level as a numeric DeviceTaint value, workloads could use numeric comparison operators to express their acceptable degradation thresholds.
+
+For example, a device could expose a degradation score, where a higher value represents more severe degradation. A workload could tolerate devices only when the score is below a certain threshold.
+
+This would allow workloads with different communication requirements to make different scheduling decisions for the same degraded hardware.
+
+## Proposal
+
+I would like to explore extending DRA `DeviceToleration` to support two additional operators:
+
+- `Gt`: Matches when the DeviceTaint value is greater than the DeviceToleration value.
+- `Lt`: Matches when the DeviceTaint value is less than the DeviceToleration value.
+
+Ideally, these operators could reuse the numeric comparison semantics and validation rules established by [KEP-5471](https://kep.k8s.io/5471).
+
+For example, a workload could tolerate devices with more than 40 GiB of available memory:
+
+```yaml
+operator: Gt
+value: "40960"
+```
+
+The exact DeviceToleration API structure and the appropriate units or value conventions would need to be discussed.
+
+## Discussion Points
+
+1. Would extending DRA DeviceTolerations with `Gt` and `Lt` be a useful addition to the existing API?
+2. Should DRA reuse the numeric comparison semantics and validation rules from Node Tolerations?
+3. Should this functionality use the existing `TaintTolerationComparisonOperators` feature gate or have a dedicated DRA feature gate?
+4. How should the matching semantics be consistently applied across device allocation and DeviceTaint-based eviction?
+5. Are there any concerns about using DeviceTaint values to represent numeric device attributes or degradation levels?
+
+ I would appreciate feedback from the SIG Scheduling community on whether this direction is worth pursuing.
+
+I am interested in contributing to the implementation and design discussions if there is community interest.</summary><published>2026-12-18T08:30:37+00:00</published></entry><entry><id>issue2atom_kubernetes/enhancements/issues/6592</id><title>Deprecate kubelet cgroupDriver config and remove CRI fallback</title><updated>2026-12-18T06:43:30+00:00</updated><link href="https://github.com/kubernetes/enhancements/issues/6592" rel="alternate"/><summary>### Enhancement Description
+
+- One-line enhancement description (can be used as a release note): Deprecate kubelet cgroupDriver config and remove CRI fallback
+- Kubernetes Enhancement Proposal: https://github.com/kubernetes/enhancements/pull/6593 (will live at `keps/sig-node/6592-deprecate-cgroup-driver-remove-cri-fallback`)
+- Discussion Link: https://github.com/kubernetes/kubernetes/pull/136731
+- PRs by stage and milestone:
+  - [ ] Deprecated - v1.39
+    - [ ] KEP (`k/enhancements`) update PR(s): https://github.com/kubernetes/enhancements/pull/6593
+    - [ ] Code (`k/k`) update PR(s):
+    - [ ] Docs (`k/website`) update PR(s):
+  - [ ] Disabled - v1.42
+    - [ ] KEP (`k/enhancements`) update PR(s):
+    - [ ] Code (`k/k`) update PR(s):
+    - [ ] Docs (`k/website`) update PR(s):
+  - [ ] Removed - v1.45
+    - [ ] KEP (`k/enhancements`) update PR(s):
+    - [ ] Code (`k/k`) update PR(s):
+    - [ ] Docs (`k/website`) update PR(s):
+  - [ ] Cleanup (gate removal) - v1.48
+    - [ ] Code (`k/k`) update PR(s):
+
+_Please keep this description up to date. This will help the Enhancement Team to track the evolution of the enhancement efficiently._
+
+/sig node
+/assign</summary><published>2026-12-18T06:42:25+00:00</published></entry><entry><id>issue2atom_kubernetes/enhancements/issues/6591</id><title>Gang PodGroup: limit preemption to minCount</title><updated>2026-12-18T06:06:18+00:00</updated><link href="https://github.com/kubernetes/enhancements/issues/6591" rel="alternate"/><summary>### Enhancement Description
+
+- One-line enhancement description (can be used as a release note): Allow a gang `PodGroup` to preempt only until `minCount` pods are scheduled. Pods above `minCount` are scheduled only when there is free capacity, without preemption.
+- Kubernetes Enhancement Proposal: &lt;!-- link to kubernetes/enhancements file; if none yet, link to PR --&gt;
+- Discussion Link: https://github.com/kubernetes/kubernetes/issues/144569, WG Workload-aware Scheduling meeting on 2026-12-17
+- PRs by stage and milestone:
+  - [ ] Alpha - v1.xx
+    - [ ] KEP (`k/enhancements`) update PR(s):
+    - [ ] Code (`k/k`) update PR(s):
+    - [ ] Docs (`k/website`) update PR(s):
+
+&lt;!-- Uncomment these as you prepare the enhancement for the next stage
+- [ ] Beta - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+- [ ] Stable - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+--&gt;
+
+_Please keep this description up to date. This will help the Enhancement Team to track the evolution of the enhancement efficiently._
+</summary><published>2026-12-17T18:46:18+00:00</published></entry><entry><id>issue2atom_kubernetes/enhancements/issues/6583</id><title>DRA: hierarchical partitioning</title><updated>2026-12-15T14:31:30+00:00</updated><link href="https://github.com/kubernetes/enhancements/issues/6583" rel="alternate"/><summary>### Enhancement Description
+
+- One-line enhancement description (can be used as a release note): this extension of the partitionable devices model and shared consumable capacity enables representing items which can be allocated with very specific requirements at the bottom of a hierarchy or with more flexibility at higher levels.
+- Kubernetes Enhancement Proposal: &lt;!-- link to kubernetes/enhancements file; if none yet, link to PR --&gt;
+- Discussion Link: https://github.com/kubernetes/enhancements/issues/5941#issuecomment-6361374093
+- PRs by stage and milestone:
+  - [ ] Alpha - v1.39
+    - [ ] KEP (`k/enhancements`) update PR(s):
+    - [ ] Code (`k/k`) update PR(s):
+    - [ ] Docs (`k/website`) update PR(s):
+
+&lt;!-- Uncomment these as you prepare the enhancement for the next stage
+- [ ] Beta - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+- [ ] Stable - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+--&gt;
+</summary><published>2026-12-15T13:43:21+00:00</published></entry><entry><id>issue2atom_kubernetes/enhancements/issues/6579</id><title>HPA topology-aware scaling</title><updated>2026-12-15T01:41:31+00:00</updated><link href="https://github.com/kubernetes/enhancements/issues/6579" rel="alternate"/><summary>### Enhancement Description
+
+- One-line enhancement description (can be used as a release note): HorizontalPodAutoscaler can evaluate per-pod metrics separately for each topology domain, such as each zone, and scale on the domain with the highest ratio of current value to target, so workloads behind in-zone routing scale out when one zone runs hot.
+- Kubernetes Enhancement Proposal: https://github.com/kubernetes/enhancements/pull/6580
+- Discussion Link: https://github.com/kubernetes/kubernetes/issues/139434
+- PRs by stage and milestone:
+  - [ ] Alpha - v1.39
+    - [ ] KEP (`k/enhancements`) update PR(s): https://github.com/kubernetes/enhancements/pull/6580
+    - [ ] Code (`k/k`) update PR(s):
+    - [ ] Docs (`k/website`) update PR(s):
+
+_Please keep this description up to date. This will help the Enhancement Team to track the evolution of the enhancement efficiently._
+
+This issue was prepared with the assistance of generative AI.
+
+/sig autoscaling
+
+
+</summary><published>2026-12-14T20:59:05+00:00</published></entry><entry><id>issue2atom_kubernetes/enhancements/issues/6574</id><title>Scheduler PodGroup Binding Phase</title><updated>2026-12-18T00:25:17+00:00</updated><link href="https://github.com/kubernetes/enhancements/issues/6574" rel="alternate"/><summary>### Enhancement Description
+
+Currently, `kube-scheduler` provides no synchronization point for plugins to know when a PodGroup has been successfully scheduled and its Pods are ready for binding. Plugins managing PodGroup-level resources are forced to infer this based on individual Pods entering the `PreBind` phase and perform PodGroup-level operations then, where the plugin has to account for every Pod in the group racing to do the same things on behalf of the entire PodGroup.
+
+The primary motivation for this change is to smooth the binding process for Pods using DRA ResourceClaims reserved for their PodGroup (#5729). Today when every Pod in the PodGroup starts binding concurrently, they all race to reserve and allocate the shared ResourceClaim for the PodGroup. One goal of this enhancement is to eliminate that contention by synchronizing the ResourceClaim updates with the PodGroup instead of duplicating all of that work for each of its Pods.
+
+- One-line enhancement description (can be used as a release note): Add a dedicated PodGroup binding phase to kube-scheduler.
+- Kubernetes Enhancement Proposal: https://github.com/kubernetes/enhancements/pull/6577
+- Discussion Link: &lt;!-- link to SIG mailing list thread, meeting, or recording where the Enhancement was discussed before KEP creation --&gt;
+- PRs by stage and milestone:
+  - [ ] Alpha - v1.39
+    - [ ] KEP (`k/enhancements`) update PR(s):
+      - https://github.com/kubernetes/enhancements/pull/6577
+    - [ ] Code (`k/k`) update PR(s):
+    - [ ] Docs (`k/website`) update PR(s):
+
+&lt;!-- Uncomment these as you prepare the enhancement for the next stage
+- [ ] Beta - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+- [ ] Stable - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+--&gt;
+
+_Please keep this description up to date. This will help the Enhancement Team to track the evolution of the enhancement efficiently._
+
+/sig scheduling
+/wg device-management
+
+cc @helayoty @mm4tt @mortent 
+</summary><published>2026-12-10T21:36:25+00:00</published></entry><entry><id>issue2atom_kubernetes/enhancements/issues/6567</id><title>Volume Replication for Disaster Recovery</title><updated>2026-12-10T16:54:22+00:00</updated><link href="https://github.com/kubernetes/enhancements/issues/6567" rel="alternate"/><summary>### Enhancement Description
+
+- One-line enhancement description (can be used as a release note):
+  Add a vendor-neutral Kubernetes API for storage-level replication of a persistent volume.
+
+- Kubernetes Enhancement Proposal: #6568
+
+- Discussion Link: [December 9, Data Protection WG](https://docs.google.com/document/d/15tLCV3csvjHbKb16DVk-mfUmFry_Rlwo-2uG6KNGsfw/edit?tab=t.0#heading=h.fhri8a95waxu)
+
+- PRs by stage and milestone:
+  - [ ] Alpha - v1.39
+    - [ ] KEP (`k/enhancements`) update PR(s):
+    - [ ] Code (`k/k`) update PR(s):
+    - [ ] Docs (`k/website`) update PR(s):
+
+&lt;!-- Uncomment these as you prepare the enhancement for the next stage
+- [ ] Beta - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+- [ ] Stable - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+--&gt;
+
+_Please keep this description up to date. This will help the Enhancement Team to track the evolution of the enhancement efficiently._
+</summary><published>2026-12-10T16:42:37+00:00</published></entry></feed>
