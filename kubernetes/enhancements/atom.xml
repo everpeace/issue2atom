@@ -1,0 +1,192 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en"><id>issue2atom_kubernetes/enhancements/issues</id><title>GitHub Issues kubernetes/enhancements</title><updated>2026-12-26T05:47:36.094446+00:00</updated><author><name>kubernetes</name></author><link href="https://github.com/kubernetes/enhancements/issues" rel="alternate"/><generator uri="https://lkiesow.github.io/python-feedgen" version="0.9.0">python-feedgen</generator><subtitle>GitHub Issues of kubernetes/enhancements</subtitle><entry><id>issue2atom_kubernetes/enhancements/issues/6594</id><title>Proposal: Support expressing initial resource requirements and minimum acceptable device capacity</title><updated>2026-12-22T10:19:37+00:00</updated><link href="https://github.com/kubernetes/enhancements/issues/6594" rel="alternate"/><summary>## Background
+
+Dynamic Resource Allocation (DRA) allows workloads to express device resource requirements through ResourceClaims. Device attributes and capacities are published through ResourceSlices.
+
+However, a workload's initial resource requirements do not necessarily represent the minimum device capabilities it can tolerate during runtime.
+
+In AI accelerator environments, devices may experience partial hardware failures or performance degradation without becoming completely unusable. Different workloads may have different tolerance levels for such degradation.
+
+This raises a question: should workloads be able to express both their initial resource requirements and the minimum device capabilities they can still accept after degradation?
+
+## Motivation
+
+Consider a GPU with 80 GiB of available HBM.
+
+Two workloads may both initially request a GPU with 80 GiB of available HBM. However, their runtime requirements may differ:
+
+- Workload A requires at least 60 GiB to continue running.
+- Workload B can continue running with as little as 30 GiB.
+
+If a hardware failure reduces the available HBM to 40 GiB, Workload A may no longer be viable, while Workload B can continue operating.
+
+Simply comparing the current device attributes against the original ResourceClaim requirements would not capture this difference.
+
+Similar scenarios exist for other device capabilities, such as interconnect performance and compute efficiency, where different workloads may tolerate different levels of degradation.
+
+## Problem to Explore
+
+It may be useful to distinguish between two types of requirements:
+
+- **Initial resource requirements:** The device capabilities a workload requests during initial allocation.
+- **Minimum acceptable device capabilities:** The minimum capabilities a workload requires to continue running after device degradation.
+
+These requirements do not necessarily have to be identical.
+
+For example, a workload may initially prefer a GPU with 80 GiB of HBM but remain functional with only 40 GiB available.
+
+## Discussion Points
+
+1. Should DRA allow workloads to express minimum acceptable device capabilities separately from their initial allocation requirements?
+2. How should these requirements be represented in the API? For example, could they be additional fields in ResourceClaim, or could an existing mechanism such as DeviceTaints and DeviceTolerations be extended?
+3. Should the mechanism support vendor-specific device attributes without requiring Kubernetes to define the semantics of every hardware capability?
+4. How should DRA detect changes in device capabilities and determine whether an allocated device still satisfies a workload's runtime requirements?
+5. What should happen when a device no longer meets a workload's minimum acceptable requirements? Should the workload be evicted, and how should subsequent reallocation be handled?
+
+Feedback and suggestions from the SIG Scheduling and WG Device Management communities are welcome.</summary><published>2026-12-18T08:30:37+00:00</published></entry><entry><id>issue2atom_kubernetes/enhancements/issues/6592</id><title>Deprecate kubelet cgroupDriver config and remove CRI fallback</title><updated>2026-12-18T06:43:30+00:00</updated><link href="https://github.com/kubernetes/enhancements/issues/6592" rel="alternate"/><summary>### Enhancement Description
+
+- One-line enhancement description (can be used as a release note): Deprecate kubelet cgroupDriver config and remove CRI fallback
+- Kubernetes Enhancement Proposal: https://github.com/kubernetes/enhancements/pull/6593 (will live at `keps/sig-node/6592-deprecate-cgroup-driver-remove-cri-fallback`)
+- Discussion Link: https://github.com/kubernetes/kubernetes/pull/136731
+- PRs by stage and milestone:
+  - [ ] Deprecated - v1.39
+    - [ ] KEP (`k/enhancements`) update PR(s): https://github.com/kubernetes/enhancements/pull/6593
+    - [ ] Code (`k/k`) update PR(s):
+    - [ ] Docs (`k/website`) update PR(s):
+  - [ ] Disabled - v1.42
+    - [ ] KEP (`k/enhancements`) update PR(s):
+    - [ ] Code (`k/k`) update PR(s):
+    - [ ] Docs (`k/website`) update PR(s):
+  - [ ] Removed - v1.45
+    - [ ] KEP (`k/enhancements`) update PR(s):
+    - [ ] Code (`k/k`) update PR(s):
+    - [ ] Docs (`k/website`) update PR(s):
+  - [ ] Cleanup (gate removal) - v1.48
+    - [ ] Code (`k/k`) update PR(s):
+
+_Please keep this description up to date. This will help the Enhancement Team to track the evolution of the enhancement efficiently._
+
+/sig node
+/assign</summary><published>2026-12-18T06:42:25+00:00</published></entry><entry><id>issue2atom_kubernetes/enhancements/issues/6591</id><title>Gang PodGroup: limit preemption to minCount</title><updated>2026-12-18T06:06:18+00:00</updated><link href="https://github.com/kubernetes/enhancements/issues/6591" rel="alternate"/><summary>### Enhancement Description
+
+- One-line enhancement description (can be used as a release note): Allow a gang `PodGroup` to preempt only until `minCount` pods are scheduled. Pods above `minCount` are scheduled only when there is free capacity, without preemption.
+- Kubernetes Enhancement Proposal: &lt;!-- link to kubernetes/enhancements file; if none yet, link to PR --&gt;
+- Discussion Link: https://github.com/kubernetes/kubernetes/issues/144569, WG Workload-aware Scheduling meeting on 2026-12-17
+- PRs by stage and milestone:
+  - [ ] Alpha - v1.xx
+    - [ ] KEP (`k/enhancements`) update PR(s):
+    - [ ] Code (`k/k`) update PR(s):
+    - [ ] Docs (`k/website`) update PR(s):
+
+&lt;!-- Uncomment these as you prepare the enhancement for the next stage
+- [ ] Beta - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+- [ ] Stable - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+--&gt;
+
+_Please keep this description up to date. This will help the Enhancement Team to track the evolution of the enhancement efficiently._
+</summary><published>2026-12-17T18:46:18+00:00</published></entry><entry><id>issue2atom_kubernetes/enhancements/issues/6583</id><title>DRA: hierarchical partitioning</title><updated>2026-12-15T14:31:30+00:00</updated><link href="https://github.com/kubernetes/enhancements/issues/6583" rel="alternate"/><summary>### Enhancement Description
+
+- One-line enhancement description (can be used as a release note): this extension of the partitionable devices model and shared consumable capacity enables representing items which can be allocated with very specific requirements at the bottom of a hierarchy or with more flexibility at higher levels.
+- Kubernetes Enhancement Proposal: &lt;!-- link to kubernetes/enhancements file; if none yet, link to PR --&gt;
+- Discussion Link: https://github.com/kubernetes/enhancements/issues/5941#issuecomment-6361374093
+- PRs by stage and milestone:
+  - [ ] Alpha - v1.39
+    - [ ] KEP (`k/enhancements`) update PR(s):
+    - [ ] Code (`k/k`) update PR(s):
+    - [ ] Docs (`k/website`) update PR(s):
+
+&lt;!-- Uncomment these as you prepare the enhancement for the next stage
+- [ ] Beta - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+- [ ] Stable - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+--&gt;
+</summary><published>2026-12-15T13:43:21+00:00</published></entry><entry><id>issue2atom_kubernetes/enhancements/issues/6579</id><title>HPA topology-aware scaling</title><updated>2026-12-15T01:41:31+00:00</updated><link href="https://github.com/kubernetes/enhancements/issues/6579" rel="alternate"/><summary>### Enhancement Description
+
+- One-line enhancement description (can be used as a release note): HorizontalPodAutoscaler can evaluate per-pod metrics separately for each topology domain, such as each zone, and scale on the domain with the highest ratio of current value to target, so workloads behind in-zone routing scale out when one zone runs hot.
+- Kubernetes Enhancement Proposal: https://github.com/kubernetes/enhancements/pull/6580
+- Discussion Link: https://github.com/kubernetes/kubernetes/issues/139434
+- PRs by stage and milestone:
+  - [ ] Alpha - v1.39
+    - [ ] KEP (`k/enhancements`) update PR(s): https://github.com/kubernetes/enhancements/pull/6580
+    - [ ] Code (`k/k`) update PR(s):
+    - [ ] Docs (`k/website`) update PR(s):
+
+_Please keep this description up to date. This will help the Enhancement Team to track the evolution of the enhancement efficiently._
+
+This issue was prepared with the assistance of generative AI.
+
+/sig autoscaling
+
+
+</summary><published>2026-12-14T20:59:05+00:00</published></entry><entry><id>issue2atom_kubernetes/enhancements/issues/6574</id><title>Scheduler PodGroup Binding Phase</title><updated>2026-12-18T00:25:17+00:00</updated><link href="https://github.com/kubernetes/enhancements/issues/6574" rel="alternate"/><summary>### Enhancement Description
+
+Currently, `kube-scheduler` provides no synchronization point for plugins to know when a PodGroup has been successfully scheduled and its Pods are ready for binding. Plugins managing PodGroup-level resources are forced to infer this based on individual Pods entering the `PreBind` phase and perform PodGroup-level operations then, where the plugin has to account for every Pod in the group racing to do the same things on behalf of the entire PodGroup.
+
+The primary motivation for this change is to smooth the binding process for Pods using DRA ResourceClaims reserved for their PodGroup (#5729). Today when every Pod in the PodGroup starts binding concurrently, they all race to reserve and allocate the shared ResourceClaim for the PodGroup. One goal of this enhancement is to eliminate that contention by synchronizing the ResourceClaim updates with the PodGroup instead of duplicating all of that work for each of its Pods.
+
+- One-line enhancement description (can be used as a release note): Add a dedicated PodGroup binding phase to kube-scheduler.
+- Kubernetes Enhancement Proposal: https://github.com/kubernetes/enhancements/pull/6577
+- Discussion Link: &lt;!-- link to SIG mailing list thread, meeting, or recording where the Enhancement was discussed before KEP creation --&gt;
+- PRs by stage and milestone:
+  - [ ] Alpha - v1.39
+    - [ ] KEP (`k/enhancements`) update PR(s):
+      - https://github.com/kubernetes/enhancements/pull/6577
+    - [ ] Code (`k/k`) update PR(s):
+    - [ ] Docs (`k/website`) update PR(s):
+
+&lt;!-- Uncomment these as you prepare the enhancement for the next stage
+- [ ] Beta - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+- [ ] Stable - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+--&gt;
+
+_Please keep this description up to date. This will help the Enhancement Team to track the evolution of the enhancement efficiently._
+
+/sig scheduling
+/wg device-management
+
+cc @helayoty @mm4tt @mortent 
+</summary><published>2026-12-10T21:36:25+00:00</published></entry><entry><id>issue2atom_kubernetes/enhancements/issues/6567</id><title>Volume Replication for Disaster Recovery</title><updated>2026-12-10T16:54:22+00:00</updated><link href="https://github.com/kubernetes/enhancements/issues/6567" rel="alternate"/><summary>### Enhancement Description
+
+- One-line enhancement description (can be used as a release note):
+  Add a vendor-neutral Kubernetes API for storage-level replication of a persistent volume.
+
+- Kubernetes Enhancement Proposal: #6568
+
+- Discussion Link: [December 9, Data Protection WG](https://docs.google.com/document/d/15tLCV3csvjHbKb16DVk-mfUmFry_Rlwo-2uG6KNGsfw/edit?tab=t.0#heading=h.fhri8a95waxu)
+
+- PRs by stage and milestone:
+  - [ ] Alpha - v1.39
+    - [ ] KEP (`k/enhancements`) update PR(s):
+    - [ ] Code (`k/k`) update PR(s):
+    - [ ] Docs (`k/website`) update PR(s):
+
+&lt;!-- Uncomment these as you prepare the enhancement for the next stage
+- [ ] Beta - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+- [ ] Stable - v1.xx
+  - [ ] KEP (`k/enhancements`) update PR(s):
+  - [ ] Code (`k/k`) update PR(s):
+  - [ ] Docs (`k/website`) update(s):
+--&gt;
+
+_Please keep this description up to date. This will help the Enhancement Team to track the evolution of the enhancement efficiently._
+</summary><published>2026-12-10T16:42:37+00:00</published></entry></feed>
